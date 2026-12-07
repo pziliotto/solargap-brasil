@@ -1,4 +1,4 @@
-# Apresentação da solução final — SolarGap Brasil (TP5)
+# Apresentação da solução final — SolarGap Brasil (AT)
 
 Roteiro de 8 a 10 minutos, com demonstração ao vivo no painel.
 
@@ -34,7 +34,7 @@ Na página **Agente de decisão**:
 
 - O LLM **não localiza** o município (busca determinística na Gold), **não faz contas** (copia fatos prontos) e **não inventa a recomendação** (escolhe num catálogo de ações por barreira).
 - Todo número da resposta é **conferido automaticamente** com os dados consultados; se algum não estiver, o usuário vê o aviso.
-- 472 testes automatizados, 61 só do agente, inclusive com um LLM simulado que erra de propósito.
+- 481 testes automatizados, 70 só do agente, inclusive com um LLM simulado que erra de propósito.
 
 ## 5. Limites e próximos passos (1 min)
 

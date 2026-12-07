@@ -92,6 +92,21 @@ def avaliar(agente: Agente, usar_llm: bool) -> pd.DataFrame:
     return pd.DataFrame(linhas)
 
 
+def aquecer(cliente: ClienteLLM, tentativas: int = 2) -> None:
+    """Carrega o modelo na GPU antes da avaliação. Na rodada 4, a primeira
+    pergunta estourou os 120 s de timeout só com a carga do modelo e caiu no modo
+    por regras; a segunda levou 105 s. Sem o aquecimento, a carga entra na
+    primeira medida de tempo e pode trocar o modo da resposta."""
+    for _ in range(tentativas):
+        try:
+            cliente.conversar([{"role": "user", "content": "Responda só: ok"}],
+                              max_tokens=2)  # fmt: skip
+            return
+        except Exception as erro:  # noqa: BLE001 - só aquecimento
+            print(f"Aquecimento do modelo falhou ({erro}); tentando de novo.")
+    print("Aviso: o modelo não respondeu ao aquecimento; a 1ª pergunta pode cair nas regras.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--llm", action="store_true", help="usa o LLM configurado")
@@ -102,6 +117,8 @@ def main() -> None:
             f"LLM indisponível ({cliente.config.descricao} em {cliente.config.url}). "
             f"Rode: ollama pull {cliente.config.modelo}"
         )
+    if args.llm:
+        aquecer(cliente)
     agente = Agente.carregar(cliente)
     tabela = avaliar(agente, usar_llm=args.llm)
     nome = "llm" if args.llm else "regras"

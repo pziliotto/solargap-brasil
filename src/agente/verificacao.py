@@ -91,6 +91,7 @@ _MEDIDA = re.compile(
     re.IGNORECASE,
 )
 JANELA = 30  # caracteres entre o rótulo e o número
+_FIM_DE_FRASE = r"\n|; |(?<!p\.p)\. "
 
 
 def _numeros_colados(texto: str, rotulo: str) -> list[tuple[str, int]]:
@@ -100,9 +101,10 @@ def _numeros_colados(texto: str, rotulo: str) -> list[tuple[str, int]]:
     for ocorrencia in re.finditer(re.escape(rotulo), minusculo):
         depois = texto[ocorrencia.end() : ocorrencia.end() + JANELA]
         antes = texto[max(0, ocorrencia.start() - JANELA) : ocorrencia.start()]
-        # a janela não atravessa o fim da frase ou do item
-        depois = re.split(r"\n|; |\. ", depois, maxsplit=1)[0]
-        antes = re.split(r"\n|; |\. ", antes)[-1]
+        # a janela não atravessa o fim da frase ou do item; o ponto de "p.p." não
+        # é fim de frase ("-0,5 p.p. indica" escapava: Pará de Minas, rodada 4)
+        depois = re.split(_FIM_DE_FRASE, depois, maxsplit=1)[0]
+        antes = re.split(_FIM_DE_FRASE, antes)[-1]
         # só medidas (energia e pontos percentuais): contagens como "66 municípios com gap
         # acima do esperado" não são o valor do gap (falso alarme da rodada 3)
         n_depois = [_normalizar(m.group(1)) for m in _MEDIDA.finditer(depois)]
@@ -114,12 +116,43 @@ def _numeros_colados(texto: str, rotulo: str) -> list[tuple[str, int]]:
     return achados
 
 
+# "Taxa X p.p. acima do esperado" descreve a diferença entre as taxas, não o
+# gap: em Mato Grosso, "a taxa observada (47,5%) é 2,8 p.p. acima do esperado
+# (44,7%)" estava certa e gerou aviso (rodada 4.3). Só vale se o número em p.p.
+# vier colado antes do rótulo, sem "gap" no trecho, e for a diferença POSITIVA
+# que o fato de explicar_gap traz; qualquer outro uso continua sinalizado.
+_DIFERENCA_ACIMA = re.compile(
+    rf"diferença entre as taxas de ({_NUMERO.pattern}) p\.p\.; "
+    r"a taxa observada fica acima da esperada",
+    re.IGNORECASE,
+)
+_PP_ANTES_DO_ROTULO = re.compile(
+    rf"({_NUMERO.pattern})\s*(?:p\.\s?p\.|pontos?\s+percentua(?:l|is))\s+$",
+    re.IGNORECASE,
+)
+
+
+def _diferenca_de_taxa(texto: str, inicio: int) -> str | None:
+    """Número em p.p. colado antes do rótulo, num trecho sem "gap"."""
+    trecho = re.split(_FIM_DE_FRASE, texto[max(0, inicio - JANELA) : inicio])[-1]
+    achado = _PP_ANTES_DO_ROTULO.search(trecho)
+    if achado is None or "gap" in trecho.lower():
+        return None
+    return _normalizar(achado.group(1))
+
+
 def verificar_rotulos(resposta: str, fatos: list[str]) -> list[tuple[str, str]]:
     """Pares (rótulo, número) da resposta que nenhum fato traz com esse rótulo."""
+    diferencas = {
+        _normalizar(m.group(1)) for fato in fatos for m in _DIFERENCA_ACIMA.finditer(fato)
+    }
     problemas = []
     for rotulo in ROTULOS:
         validos = {n for fato in fatos for n, _ in _numeros_colados(fato, rotulo)}
-        for numero, _ in _numeros_colados(resposta, rotulo):
-            if numero not in validos and (rotulo, numero) not in problemas:
-                problemas.append((rotulo, numero))
+        for numero, inicio in _numeros_colados(resposta, rotulo):
+            if numero in validos or (rotulo, numero) in problemas:
+                continue
+            if numero in diferencas and _diferenca_de_taxa(resposta, inicio) == numero:
+                continue
+            problemas.append((rotulo, numero))
     return problemas

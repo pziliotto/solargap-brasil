@@ -3,7 +3,7 @@
 **Projeto:** SolarGap Brasil — Onde está o próximo mercado solar?
 **Autora:** Pâmela Lima Ziliotto
 **Etapa:** TP5 — entrega final (base ANEEL de referência 10/2026)
-**Última atualização:** 23/11/2026
+**Última atualização:** 06/12/2026 (retorno do professor no TP5)
 
 ---
 
@@ -519,7 +519,7 @@ As duas rotas de envio são:
 
 ### 4.4 Testes
 
-São 104 testes automatizados (`python -m pytest`):
+São 481 testes automatizados (`python -m pytest`), 70 deles do agente do TP5:
 
 - **Serviços:** reprodução exata do `gold_uf.csv`, filtros, monotonia do parque, CAGR e quadrantes.
 - **API:** todas as rotas e todos os códigos de erro.
@@ -529,6 +529,7 @@ São 104 testes automatizados (`python -m pytest`):
 - **Upload.**
 - **Dashboard:** todas as páginas via `AppTest` e persistência dos filtros.
 - **IA (TP4):** métricas, catálogo, estados do gerenciador de modelos, rotas de IA com todos os erros, processamento em lote incremental e inferência real com modelos minúsculos criados na hora (mesma arquitetura T5 e DeBERTa, sem download).
+- **Agente (TP5):** localizador, ferramentas, gap acima do esperado, ações por nível do fator, memória, verificação de números e de rótulo, e um LLM simulado que erra de propósito (`tests/test_agente.py`, `tests/test_api_agente.py`).
 
 Também foi executado um teste de integração real, com a API no uvicorn e a página API do dashboard enviando uma notícia por HTTP: a resposta foi 201 e o reenvio, 409.
 
@@ -619,13 +620,16 @@ O agente é a última camada do ciclo de dados: transforma a Gold de todas as et
 
 ### 5A.2 Dados gerados pelo agente
 
-- **Gap acima do esperado** (`ferramentas.tabela_oportunidades`): `max(0, taxa prevista − observada) × potencial`, calculado na hora a partir de `shap_municipal.parquet` e `potencial_municipal.parquet`. Não é gravado na Gold, para não duplicar dado derivável.
+- **Gap acima do esperado** (`ferramentas.tabela_oportunidades`): `max(0, taxa prevista − observada) × potencial`, calculado na hora a partir de `shap_municipal.parquet` e `potencial_municipal.parquet`. Não é gravado na Gold, para não duplicar dado derivável. Desde o retorno do professor, `explicar_gap` também entrega o valor do município em energia, pela mesma regra, para o modelo não precisar calculá-lo nem confundi-lo com a diferença entre as taxas em p.p.
 - **Respostas do agente:** não são gravadas pelo servidor. A conversa fica na sessão do navegador e pode ser baixada pelo usuário (.md).
-- **Avaliação:** `docs/agente/avaliacao_regras.csv` e `avaliacao_llm.csv`, com 15 perguntas de gabarito.
+- **Avaliação:** `docs/agente/avaliacao_regras.csv` e `avaliacao_llm.csv`, com 15 perguntas de gabarito. O `avaliacao_llm.csv` versionado é o da rodada 4.3 (seção 5A.3).
 
 ### 5A.3 Qualidade e limites dos dados no agente
 
-- **Verificação de números:** toda resposta passa por `verificacao.py`. Número que não está nos fatos consultados gera aviso visível ao usuário.
+- **Verificação de números:** toda resposta passa por `verificacao.py`. Número que não está nos fatos consultados gera aviso visível ao usuário. A verificação também confere o rótulo "gap acima do esperado": valor em GWh, MWh, TWh ou p.p. ligado ao rótulo errado gera aviso.
+- **Origem nos fatos:** o potencial técnico é cálculo do projeto, com domicílios do IBGE (Censo 2022) e irradiação da NASA POWER; só a produção vem da ANEEL. Até a rodada 3.1, as duas informações estavam na mesma frase de um fato, e o modelo escreveu duas vezes que o potencial foi "calculado pela ANEEL". Depois do retorno do professor, o fato virou duas frases, e nenhuma resposta das rodadas 4 a 4.3 repete o erro.
+- **Avaliação (rodada 4.3, Qwen2.5-7B):** recorte e ferramenta corretos em 100% das perguntas, 100% dos números verificados, nenhuma resposta com número fora dos dados e tempo médio de 27,9 s (p95 42,4 s). O único aviso de rótulo (Mato Grosso, "2,8 p.p. acima do esperado") era falso alarme, corrigido na verificação depois da rodada; o CSV ainda traz o aviso. As rodadas 4 a 4.2 e a variação entre elas estão em `docs/agente/README.md`.
+- **Limites:** a verificação não pega erro sem número nem número verdadeiro ligado ao fator errado. Na rodada 4.3 sobraram justificativas inventadas para o ranking de estados, o SHAP da irradiação do RS atribuído à agropecuária, "irradiância" no lugar de "irradiação", uma Ressalva sem sentido (Bom Jesus) e "há 129 meses" para uma contagem que vai até 08/2026 (seção 6 de `docs/agente/README.md`).
 - **Visões:** o agente segue o seletor de visão. Nas visões ANEEL e conservadora, as contribuições SHAP continuam as do modelo treinado na visão corrigida, com aviso explícito (mesma regra da página Potencial Solar).
 - **Privacidade:** o agente só lê a Gold agregada por município, sem dado pessoal. Com o provedor padrão (Ollama), nada sai da máquina. Com um provedor online, só os fatos agregados e a pergunta são enviados.
 
@@ -658,6 +662,9 @@ Como o repositório é público e nenhum indicador depende da identificação do
 |`data/external/confaz/`|~8 KB|✅ Sim|Cópia de referência do texto oficial do Convênio ICMS 16/15|
 |`data/external/noticias_enviadas.csv`|—|❌ Não|Estado de execução da API, não dado do projeto|
 |`data/raw/html/` (cache dos scrapers)|—|❌ Não|Reproduzível executando os coletores|
+|`docs/agente/avaliacao_*.csv`|~64 KB|✅ Sim|Avaliação do agente (modo por regras e rodada 4.3 com o LLM): evidência das métricas de `docs/agente/README.md`|
+|`docs/img/`|~1,1 MB|✅ Sim|Capturas do painel usadas no README e no Project Charter|
+|Modelo do agente (`qwen2.5:7b`, Ollama)|~4,7 GB|❌ Não|Baixado com `ollama pull`; sem ele, o agente responde no modo por regras com os mesmos dados|
 
 **Regeneração:** `python -m src.data_acquisition.aneel`, `...noticias` e `...icms_confaz`, seguidos de `python -m src.preparacao.construir_silver` e `...construir_gold`, sempre a partir da raiz.
 
@@ -700,7 +707,8 @@ A ODbL exige atribuição e tem cláusula _share-alike_: bases derivadas distrib
 - **TP5 (concluído):**
   - agente inteligente de apoio à decisão (seção 5A), que usa a camada de serviços da API como ferramentas e lê só as notícias relevantes e já resumidas;
   - página *Agente de decisão* no painel e rotas `/agente` na API;
-  - 472 testes automatizados.
+  - retorno do professor (06/12/2026): capturas do painel, fato do potencial separado da base ANEEL, gap acima do esperado do município calculado pelo código e avaliação refeita (rodadas 4 a 4.3);
+  - 481 testes automatizados.
 - **Depois do TP5:**
   - reavaliar o tom das notícias com um LLM, contra os mesmos 30 rótulos (planejado para o TP5, não realizado: o foco foi o agente);
   - revisar as regras de ação do agente com profissionais do setor solar;

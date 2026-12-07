@@ -508,8 +508,116 @@ def test_fato_de_explicacao_diz_o_sentido(agente_regras):
     """Mato Grosso (47,5% contra 44,7% esperada) foi descrito como "abaixo do
     esperado"; o fato passa a dizer o sentido."""
     fato = fr.executar(agente_regras.ctx, "explicar_gap", {"uf": "MT"}).fatos[0]
-    assert "p.p.; acima do esperado)" in fato
+    assert "p.p.; a taxa observada fica acima da esperada" in fato
     fato_caxias = fr.executar(
         agente_regras.ctx, "explicar_gap", {"cod_ibge": CAXIAS}
     ).fatos[0]
-    assert "p.p.; abaixo do esperado)" in fato_caxias
+    assert "p.p.; a taxa observada fica abaixo da esperada" in fato_caxias
+
+
+def test_rotulo_com_p_p_seguido_de_frase(agente_regras):
+    """O ponto de "p.p." cortava a janela: "-0,5 p.p. indica" passava sem aviso
+    (Pará de Minas, rodada 4)."""
+    fatos = agente_regras.perguntar(
+        "Por que Caxias do Sul está abaixo do esperado?"
+    ).fatos
+    assert verificar_rotulos(
+        "O gap acima do esperado de -0,5 p.p. indica que o município está abaixo.",
+        fatos,
+    ) == [("acima do esperado", "-0,5")]
+
+
+def test_fato_de_explicacao_nao_rotula_diferenca(agente_regras):
+    """A diferença em p.p. não pode valer como "gap acima do esperado"."""
+    fatos = agente_regras.perguntar(
+        "Por que Caxias do Sul está abaixo do esperado?"
+    ).fatos
+    assert verificar_rotulos("O gap acima do esperado é de -1,8 p.p.", fatos) == [
+        ("acima do esperado", "-1,8")
+    ]
+
+
+def test_noticias_sem_premissas_do_potencial(agente_regras):
+    """Pergunta só de notícias não recebe as premissas do potencial."""
+    r = agente_regras.perguntar("O que dizem as notícias sobre o fio B?")
+    assert not any("potencial técnico residencial é um cálculo" in f for f in r.fatos)
+    assert any(f.startswith("Busca por 'fio B'") for f in r.fatos)
+
+
+def test_fato_de_explicacao_sem_negacao_do_rotulo(agente_regras):
+    """Rodada 4.1: "essa diferença não é o gap acima do esperado" era copiada
+    invertida pelo modelo; o fato da diferença não menciona mais o rótulo."""
+    fato = fr.executar(agente_regras.ctx, "explicar_gap", {"cod_ibge": CAXIAS}).fatos[0]
+    assert "acima do esperado" not in fato
+
+
+def test_explicacao_traz_gap_acima_do_esperado_do_municipio(agente_regras):
+    """Município abaixo do esperado recebe o valor em energia, pela regra do
+    ranking; a verificação aceita esse valor e recusa a diferença em p.p."""
+    r = fr.executar(agente_regras.ctx, "explicar_gap", {"cod_ibge": CAXIAS})
+    tabela = fr.tabela_oportunidades(
+        agente_regras.ctx.base, agente_regras.ctx.visao, min_domicilios=0
+    )
+    linha = tabela[tabela["cod_ibge"].astype(str) == str(CAXIAS)].iloc[0]
+    esperado = fr.energia(linha.gap_acima_esperado_mwh_ano)
+    fato = next(f for f in r.fatos if "gap acima do esperado de" in f)
+    assert esperado in fato
+    numero_gap = esperado.split()[0]
+    assert verificar_rotulos(f"O gap acima do esperado é de {esperado}.", r.fatos) == []
+    diferenca = r.fatos[0].split("diferença entre as taxas de ")[1].split(" p.p.")[0]
+    assert verificar_rotulos(
+        f"O gap acima do esperado é de {diferenca} p.p.", r.fatos
+    ) == [("acima do esperado", diferenca)]
+    assert numero_gap != diferenca
+
+
+def test_explicacao_de_uf_sem_gap_acima_do_esperado(agente_regras):
+    """Na UF o agregado não coincide com a soma do ranking: nenhum valor."""
+    r = fr.executar(agente_regras.ctx, "explicar_gap", {"uf": "SC"})
+    assert not any("acima do esperado" in f for f in r.fatos)
+
+
+def test_glossario_sem_gap_acima_do_esperado_sem_dado(agente_regras):
+    """Rodada 4.2: sem fato com o indicador, a definição sai do prompt de
+    redação (o modelo inventava um valor a partir do glossário)."""
+    from src.agente.prompts import sistema_redator
+
+    icms = agente_regras.perguntar("Desde quando a Bahia tem isenção de ICMS?").fatos
+    assert "Gap acima do esperado:" not in sistema_redator(icms)
+    caxias = agente_regras.perguntar(
+        "Por que Caxias do Sul está abaixo do esperado?"
+    ).fatos
+    assert "Gap acima do esperado:" in sistema_redator(caxias)
+
+
+def test_taxa_em_p_p_acima_do_esperado_nao_e_troca_de_rotulo(agente_regras):
+    """Rodada 4.3: "a taxa observada (47,5%) é 2,8 p.p. acima do esperado (44,7%)"
+    é a diferença entre as taxas, certa nos dados, e gerava aviso. Só passa a
+    diferença positiva dos fatos, colada antes do rótulo e sem "gap" no trecho."""
+    mt = fr.executar(agente_regras.ctx, "explicar_gap", {"uf": "MT"}).fatos
+    diferenca = mt[0].split("diferença entre as taxas de ")[1].split(" p.p.")[0]
+    certo = f"A taxa observada (47,5%) é {diferenca} p.p. acima do esperado (44,7%)."
+    assert verificar_rotulos(certo, mt) == []
+    # o mesmo número chamado de gap continua sinalizado
+    assert verificar_rotulos(
+        f"O gap é {diferenca} p.p. acima do esperado.", mt
+    ) == [("acima do esperado", diferenca)]
+    assert verificar_rotulos(
+        f"O gap acima do esperado é de {diferenca} p.p.", mt
+    ) == [("acima do esperado", diferenca)]
+    # número que não é a diferença dos fatos continua sinalizado
+    assert verificar_rotulos("A taxa fica 9,9 p.p. acima do esperado.", mt) == [
+        ("acima do esperado", "9,9")
+    ]
+
+
+def test_diferenca_negativa_nao_vale_como_acima_do_esperado(agente_regras):
+    """Salvador está 1,7 p.p. ABAIXO da taxa esperada: escrever "1,7 p.p. acima do
+    esperado" continua sinalizado."""
+    fatos = fr.executar(agente_regras.ctx, "explicar_gap", {"cod_ibge": "2927408"}).fatos
+    diferenca = fatos[0].split("diferença entre as taxas de ")[1].split(" p.p.")[0]
+    assert diferenca.startswith("-")
+    positivo = diferenca.lstrip("-")
+    assert verificar_rotulos(f"A taxa fica {positivo} p.p. acima do esperado.", fatos) == [
+        ("acima do esperado", positivo)
+    ]

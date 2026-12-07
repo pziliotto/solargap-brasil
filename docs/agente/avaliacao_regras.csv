@@ -1,16 +1,351 @@
-pergunta,seguimento,modo,recorte_esperado,recorte_obtido,recorte_ok,ferramenta_esperada,ferramentas_usadas,ferramenta_ok,numeros,numeros_ok,nao_encontrados,palavras,tempo_s
-Por que Caxias do Sul está abaixo do esperado e o que fazer?,False,regras,Caxias do Sul (RS),Caxias do Sul (RS),True,explicar_gap,"resumo_potencial, explicar_gap",True,23,1.0,,335,0.03
-E Bento Gonçalves?,True,regras,Bento Gonçalves (RS),Bento Gonçalves (RS),True,resumo_potencial,"resumo_potencial, explicar_gap",True,23,1.0,,335,0.02
-E os cenários climáticos para lá?,True,regras,Bento Gonçalves (RS),Bento Gonçalves (RS),True,cenarios_climaticos,"resumo_potencial, cenarios_climaticos",True,35,1.0,,195,0.01
-Onde investir em geração distribuída no Rio Grande do Sul?,False,regras,Rio Grande do Sul,Rio Grande do Sul,True,oportunidades,"resumo_potencial, oportunidades",True,42,1.0,,285,0.02
-Quais municípios priorizar no Brasil?,False,regras,Brasil,Brasil,True,oportunidades,"resumo_potencial, oportunidades",True,41,1.0,,280,0.01
-Compare RS e SC,False,regras,Rio Grande do Sul,Rio Grande do Sul,True,comparar_ufs,"comparar_ufs, explicar_gap, explicar_gap",True,26,1.0,,323,0.05
-Quais estados têm as maiores taxas de realização?,False,regras,Brasil,Brasil,True,comparar_ufs,"resumo_potencial, comparar_ufs, oportunidades",True,50,1.0,,315,0.02
-Por que Recife adota tão pouca energia solar?,False,regras,Recife (PE),Recife (PE),True,explicar_gap,"resumo_potencial, explicar_gap",True,23,1.0,,295,0.01
-Como fica o potencial de Recife nos cenários até 2050?,False,regras,Recife (PE),Recife (PE),True,cenarios_climaticos,"resumo_potencial, cenarios_climaticos",True,35,1.0,,188,0.01
-O que dizem as notícias sobre o fio B?,False,regras,Brasil,Brasil,True,noticias,"noticias, politica_icms",True,11,1.0,,95,0.01
-Desde quando a Bahia tem isenção de ICMS na geração distribuída?,False,regras,Bahia,Bahia,True,politica_icms,"noticias, politica_icms",True,11,1.0,,75,0.01
-Como está Mato Grosso?,False,regras,Mato Grosso,Mato Grosso,True,resumo_potencial,"resumo_potencial, explicar_gap, adocao_uf",True,25,1.0,,188,0.04
-Qual o mercado em Pará de Minas?,False,regras,Pará de Minas (MG),Pará de Minas (MG),True,oportunidades,"resumo_potencial, oportunidades, explicar_gap",True,51,1.0,,504,0.03
-Bom Jesus no RS tem espaço para crescer?,False,regras,Bom Jesus (RS),Bom Jesus (RS),True,resumo_potencial,"resumo_potencial, explicar_gap",True,20,1.0,,265,0.01
-Qual a situação de Salvador?,False,regras,Salvador (BA),Salvador (BA),True,explicar_gap,"resumo_potencial, explicar_gap",True,23,1.0,,295,0.01
+pergunta,seguimento,modo,recorte_esperado,recorte_obtido,recorte_ok,ferramenta_esperada,ferramentas_usadas,ferramenta_ok,numeros,numeros_ok,nao_encontrados,palavras,rotulos_trocados,avisos,resposta,tempo_s
+Por que Caxias do Sul está abaixo do esperado e o que fazer?,False,regras,Caxias do Sul (RS),Caxias do Sul (RS),True,explicar_gap,"resumo_potencial, explicar_gap",True,25,1.0,,422,0,,"**Diagnóstico**
+- Caxias do Sul (RS): potencial técnico residencial de 662,9 GWh/ano, produção estimada de 59,4 GWh/ano e gap de 603,4 GWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 91,0% do potencial.
+- Caxias do Sul (RS): taxa de realização de 9,0% (Brasil: 10,4%; abaixo da média nacional).
+- Caxias do Sul (RS): irradiação média de 4,37 kWh/m²/dia e 184.843 domicílios.
+
+**O que explica**
+- Caxias do Sul (RS): taxa observada de 9,0%; pelo perfil, o modelo esperaria 10,8% (diferença entre as taxas de -1,8 p.p.; a taxa observada fica abaixo da esperada).
+- Caxias do Sul (RS): gap acima do esperado de 12,2 GWh/ano (adoção que o perfil comportaria e não aconteceu).
+- Caxias do Sul (RS), fatores que puxam a taxa para baixo: Densidade demográfica (-7,7 p.p.); Agropecuária (-3,8 p.p.); População (-1,5 p.p.).
+- Caxias do Sul (RS), fatores que puxam a taxa para cima: Renda (+11,0 p.p.); Tarifa de energia residencial B1 (+0,5 p.p.).
+- Caxias do Sul (RS), perfil: renda domiciliar per capita média de R$ 2.331/mês, tarifa B1 de R$ 735/MWh, população urbana de 96,5% e agropecuária com 1,0% do VAB.
+- Caxias do Sul (RS), posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Agropecuária abaixo da mediana; População acima da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Recomendações**
+1. **Adoção abaixo do perfil**: A adoção está abaixo do que o perfil comporta: há demanda não atendida que os fatores medidos não explicam. Indica falta de oferta, informação ou instaladores locais; vale prospecção ativa.
+2. **Densidade demográfica**: Densidade alta indica mais apartamentos e menos telhado próprio: oferecer geração compartilhada, autoconsumo remoto e projetos para condomínios.
+3. **Agropecuária**: Pouca agropecuária: falta a demanda rural que puxa a adoção em outras regiões; o mercado depende do consumidor urbano e do pequeno comércio.
+4. **População**: Município grande: mercado fragmentado entre prédios e casas; segmentar por bairro e tipo de imóvel, com condomínios como canal.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.03
+E Bento Gonçalves?,True,regras,Bento Gonçalves (RS),Bento Gonçalves (RS),True,resumo_potencial,"resumo_potencial, explicar_gap",True,25,1.0,,421,0,,"**Diagnóstico**
+- Bento Gonçalves (RS): potencial técnico residencial de 175,1 GWh/ano, produção estimada de 16,0 GWh/ano e gap de 159,1 GWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 90,9% do potencial.
+- Bento Gonçalves (RS): taxa de realização de 9,1% (Brasil: 10,4%; abaixo da média nacional).
+- Bento Gonçalves (RS): irradiação média de 4,37 kWh/m²/dia e 48.813 domicílios.
+
+**O que explica**
+- Bento Gonçalves (RS): taxa observada de 9,1%; pelo perfil, o modelo esperaria 13,4% (diferença entre as taxas de -4,3 p.p.; a taxa observada fica abaixo da esperada).
+- Bento Gonçalves (RS): gap acima do esperado de 7,6 GWh/ano (adoção que o perfil comportaria e não aconteceu).
+- Bento Gonçalves (RS), fatores que puxam a taxa para baixo: Densidade demográfica (-7,4 p.p.); Agropecuária (-3,5 p.p.); População urbana (-1,2 p.p.).
+- Bento Gonçalves (RS), fatores que puxam a taxa para cima: Renda (+12,3 p.p.); Tarifa de energia residencial B1 (+0,6 p.p.).
+- Bento Gonçalves (RS), perfil: renda domiciliar per capita média de R$ 2.517/mês, tarifa B1 de R$ 735/MWh, população urbana de 95,1% e agropecuária com 1,7% do VAB.
+- Bento Gonçalves (RS), posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Agropecuária abaixo da mediana; População urbana acima da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Recomendações**
+1. **Adoção abaixo do perfil**: A adoção está abaixo do que o perfil comporta: há demanda não atendida que os fatores medidos não explicam. Indica falta de oferta, informação ou instaladores locais; vale prospecção ativa.
+2. **Densidade demográfica**: Densidade alta indica mais apartamentos e menos telhado próprio: oferecer geração compartilhada, autoconsumo remoto e projetos para condomínios.
+3. **Agropecuária**: Pouca agropecuária: falta a demanda rural que puxa a adoção em outras regiões; o mercado depende do consumidor urbano e do pequeno comércio.
+4. **População urbana**: Município muito urbano não tem o motor rural da GD: o mercado depende de casas e condomínios urbanos, com crédito e informação ao consumidor.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.04
+E os cenários climáticos para lá?,True,regras,Bento Gonçalves (RS),Bento Gonçalves (RS),True,cenarios_climaticos,"resumo_potencial, cenarios_climaticos",True,37,1.0,,323,0,,"**Diagnóstico**
+- Bento Gonçalves (RS): potencial técnico residencial de 175,1 GWh/ano, produção estimada de 16,0 GWh/ano e gap de 159,1 GWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 90,9% do potencial.
+- Bento Gonçalves (RS): taxa de realização de 9,1% (Brasil: 10,4%; abaixo da média nacional).
+- Bento Gonçalves (RS): irradiação média de 4,37 kWh/m²/dia e 48.813 domicílios.
+
+**Cenários 2030–2050**
+- Bento Gonçalves (RS), SSP2-4.5 (intermediário), 2030-2039: irradiação -0,9% (faixa entre modelos de -1,4% a 0,0%); potencial projetado de 173,5 GWh/ano.
+- Bento Gonçalves (RS), SSP2-4.5 (intermediário), 2040-2050: irradiação -0,4% (faixa entre modelos de -1,4% a 0,3%); potencial projetado de 174,4 GWh/ano.
+- Bento Gonçalves (RS), SSP5-8.5 (emissões altas), 2030-2039: irradiação -1,0% (faixa entre modelos de -1,4% a 1,3%); potencial projetado de 173,3 GWh/ano.
+- Bento Gonçalves (RS), SSP5-8.5 (emissões altas), 2040-2050: irradiação -0,9% (faixa entre modelos de -2,5% a 0,3%); potencial projetado de 173,5 GWh/ano.
+- Conclusão dos cenários: até 2050 a irradiação de Bento Gonçalves (RS) varia no máximo 1,0% (mediana dos modelos). O clima futuro não explica o gap de hoje: o gap atual é socioeconômico, não físico.
+- Cenário com faixa de incerteza, não previsão: muda só a irradiação, com a potência instalada fixa; a taxa de realização não muda.
+
+**Recomendações**
+1. **Clima**: usar a faixa de incerteza dos cenários no dimensionamento dos sistemas; a prioridade de mercado não muda com o clima.
+2. **Próximo passo**: pedir a explicação dos fatores e as oportunidades deste recorte.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.03
+Onde investir em geração distribuída no Rio Grande do Sul?,False,regras,Rio Grande do Sul,Rio Grande do Sul,True,oportunidades,"resumo_potencial, oportunidades, explicar_gap",True,45,1.0,,542,0,,"**Diagnóstico**
+- RS: potencial técnico residencial de 15,6 TWh/ano, produção estimada de 2,2 TWh/ano e gap de 13,4 TWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 86,0% do potencial.
+- RS: taxa de realização de 14,0% (Brasil: 10,4%; acima da média nacional).
+- RS: irradiação média de 4,47 kWh/m²/dia e 4.256.082 domicílios.
+- RS: 497 municípios.
+- RS: 4 município(s) com taxa acima de 100% (produção maior que o potencial residencial estimado).
+
+**O que explica**
+- RS: taxa observada de 14,0%; pelo perfil, o modelo esperaria 13,4% (diferença entre as taxas de 0,6 p.p.; a taxa observada fica acima da esperada).
+- RS, fatores que puxam a taxa para baixo: Densidade demográfica (-4,2 p.p.); Agropecuária (-1,9 p.p.); Irradiação solar (-1,5 p.p.).
+- RS, fatores que puxam a taxa para cima: Renda (+8,6 p.p.).
+- RS, posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Agropecuária abaixo da mediana; Irradiação solar abaixo da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Onde priorizar**
+- Critério do ranking de oportunidades: gap acima do esperado = (taxa esperada pelo perfil do município − taxa observada) × potencial. Não é o potencial total nem o gap total: é a adoção que o perfil comportaria e não aconteceu (associação, não causalidade).
+- RS: 66 municípios (com pelo menos 5.000 domicílios) estão abaixo da taxa esperada pelo perfil; somam 199,4 GWh/ano de gap acima do esperado.
+- 1º Bagé (RS): taxa de 4,9% contra 16,9% esperada; gap acima do esperado de 20,8 GWh/ano; 45.299 domicílios.
+- 2º Viamão (RS): taxa de 6,0% contra 10,2% esperada; gap acima do esperado de 13,3 GWh/ano; 84.612 domicílios.
+- 3º Caxias do Sul (RS): taxa de 9,0% contra 10,8% esperada; gap acima do esperado de 12,2 GWh/ano; 184.843 domicílios.
+- 4º Sant'ana do Livramento (RS): taxa de 6,7% contra 14,6% esperada; gap acima do esperado de 9,6 GWh/ano; 31.765 domicílios.
+- 5º Bento Gonçalves (RS): taxa de 9,1% contra 13,4% esperada; gap acima do esperado de 7,6 GWh/ano; 48.813 domicílios.
+
+**Recomendações**
+1. **Onde priorizar**: Bagé (RS), Viamão (RS), Caxias do Sul (RS), os maiores gaps acima do esperado pelo perfil. Antes de investir, peça a explicação de cada município para escolher o produto (financiamento, geração compartilhada, rural).
+2. **Densidade demográfica**: Densidade alta indica mais apartamentos e menos telhado próprio: oferecer geração compartilhada, autoconsumo remoto e projetos para condomínios.
+3. **Agropecuária**: Pouca agropecuária: falta a demanda rural que puxa a adoção em outras regiões; o mercado depende do consumidor urbano e do pequeno comércio.
+4. **Irradiação solar**: Irradiação abaixo da mediana reduz a geração por kWp: não é alavanca de gestão, mas exige dimensionar o sistema com mais módulos.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.06
+Quais municípios priorizar no Brasil?,False,regras,Brasil,Brasil,True,oportunidades,"resumo_potencial, oportunidades, explicar_gap",True,43,1.0,,499,0,,"**Diagnóstico**
+- Brasil: potencial técnico residencial de 302,6 TWh/ano, produção estimada de 31,5 TWh/ano e gap de 271,1 TWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 89,6% do potencial.
+- Brasil: taxa de realização de 10,4%.
+- Brasil: irradiação média de 5,09 kWh/m²/dia e 72.456.368 domicílios.
+- Brasil: 5.570 municípios.
+- Brasil: 19 município(s) com taxa acima de 100% (produção maior que o potencial residencial estimado).
+
+**O que explica**
+- Brasil: taxa observada de 10,4%; pelo perfil, o modelo esperaria 10,2% (diferença entre as taxas de 0,2 p.p.; a taxa observada fica acima da esperada).
+- Brasil, fatores que puxam a taxa para baixo: Densidade demográfica (-4,8 p.p.); Agropecuária (-1,6 p.p.).
+- Brasil, fatores que puxam a taxa para cima: Renda (+3,3 p.p.).
+- Brasil, posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Agropecuária abaixo da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Onde priorizar**
+- Critério do ranking de oportunidades: gap acima do esperado = (taxa esperada pelo perfil do município − taxa observada) × potencial. Não é o potencial total nem o gap total: é a adoção que o perfil comportaria e não aconteceu (associação, não causalidade).
+- Brasil: 1.378 municípios (com pelo menos 5.000 domicílios) estão abaixo da taxa esperada pelo perfil; somam 3,6 TWh/ano de gap acima do esperado.
+- 1º Recife (PE): taxa de 2,9% contra 6,3% esperada; gap acima do esperado de 91,7 GWh/ano; 547.461 domicílios.
+- 2º Brasília (DF): taxa de 11,1% contra 12,6% esperada; gap acima do esperado de 72,0 GWh/ano; 988.191 domicílios.
+- 3º Salvador (BA): taxa de 1,9% contra 3,6% esperada; gap acima do esperado de 71,0 GWh/ano; 958.575 domicílios.
+- 4º Juiz de Fora (MG): taxa de 4,0% contra 7,8% esperada; gap acima do esperado de 31,6 GWh/ano; 210.953 domicílios.
+- 5º Vitória da Conquista (BA): taxa de 6,8% contra 12,2% esperada; gap acima do esperado de 29,6 GWh/ano; 129.081 domicílios.
+
+**Recomendações**
+1. **Onde priorizar**: Recife (PE), Brasília (DF), Salvador (BA), os maiores gaps acima do esperado pelo perfil. Antes de investir, peça a explicação de cada município para escolher o produto (financiamento, geração compartilhada, rural).
+2. **Densidade demográfica**: Densidade alta indica mais apartamentos e menos telhado próprio: oferecer geração compartilhada, autoconsumo remoto e projetos para condomínios.
+3. **Agropecuária**: Pouca agropecuária: falta a demanda rural que puxa a adoção em outras regiões; o mercado depende do consumidor urbano e do pequeno comércio.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.03
+Compare RS e SC,False,regras,Rio Grande do Sul,Rio Grande do Sul,True,comparar_ufs,"comparar_ufs, explicar_gap, explicar_gap",True,27,1.0,,426,0,,"**Diagnóstico**
+- RS: 8º lugar entre as 27 UFs em taxa de realização (14,0%); gap de 13,4 TWh/ano.
+- SC: 11º lugar entre as 27 UFs em taxa de realização (12,7%); gap de 8,6 TWh/ano.
+- Conclusão da comparação: RS aproveita melhor o potencial que SC (taxa de 14,0% contra 12,7%, diferença de 1,3 p.p.). Quem tem taxa maior está à frente; o gap absoluto depende do tamanho do estado e não mede eficiência.
+
+**O que explica**
+- RS: taxa observada de 14,0%; pelo perfil, o modelo esperaria 13,4% (diferença entre as taxas de 0,6 p.p.; a taxa observada fica acima da esperada).
+- RS, fatores que puxam a taxa para baixo: Densidade demográfica (-4,2 p.p.); Agropecuária (-1,9 p.p.); Irradiação solar (-1,5 p.p.).
+- RS, fatores que puxam a taxa para cima: Renda (+8,6 p.p.).
+- RS, posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Agropecuária abaixo da mediana; Irradiação solar abaixo da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+- SC: taxa observada de 12,7%; pelo perfil, o modelo esperaria 12,7% (diferença entre as taxas de -0,1 p.p.; a taxa observada fica abaixo da esperada).
+- SC, fatores que puxam a taxa para baixo: Densidade demográfica (-4,7 p.p.); Irradiação solar (-2,6 p.p.); Agropecuária (-2,5 p.p.).
+- SC, fatores que puxam a taxa para cima: Renda (+11,5 p.p.).
+- SC, posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Irradiação solar abaixo da mediana; Agropecuária abaixo da mediana.
+
+**Recomendações**
+1. **Densidade demográfica (RS e SC)**: Densidade alta indica mais apartamentos e menos telhado próprio: oferecer geração compartilhada, autoconsumo remoto e projetos para condomínios.
+2. **Agropecuária (RS e SC)**: Pouca agropecuária: falta a demanda rural que puxa a adoção em outras regiões; o mercado depende do consumidor urbano e do pequeno comércio.
+3. **Irradiação solar (RS e SC)**: Irradiação abaixo da mediana reduz a geração por kWp: não é alavanca de gestão, mas exige dimensionar o sistema com mais módulos.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.07
+Quais estados têm as maiores taxas de realização?,False,regras,Brasil,Brasil,True,comparar_ufs,"resumo_potencial, comparar_ufs, oportunidades",True,46,1.0,,388,0,,"**Diagnóstico**
+- Brasil: potencial técnico residencial de 302,6 TWh/ano, produção estimada de 31,5 TWh/ano e gap de 271,1 TWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 89,6% do potencial.
+- Brasil: taxa de realização de 10,4%.
+- Brasil: irradiação média de 5,09 kWh/m²/dia e 72.456.368 domicílios.
+- Brasil: 5.570 municípios.
+- Brasil: 19 município(s) com taxa acima de 100% (produção maior que o potencial residencial estimado).
+- Maiores taxas de realização: MT (47,5%); RO (29,9%); TO (25,6%).
+- Menores taxas de realização: RJ (5,5%); PB (4,7%); SE (4,4%).
+- Maiores gaps absolutos: SP (59,3 TWh/ano); MG (28,7 TWh/ano); RJ (22,6 TWh/ano).
+
+**Onde priorizar**
+- Critério do ranking de oportunidades: gap acima do esperado = (taxa esperada pelo perfil do município − taxa observada) × potencial. Não é o potencial total nem o gap total: é a adoção que o perfil comportaria e não aconteceu (associação, não causalidade).
+- Brasil: 1.378 municípios (com pelo menos 5.000 domicílios) estão abaixo da taxa esperada pelo perfil; somam 3,6 TWh/ano de gap acima do esperado.
+- 1º Recife (PE): taxa de 2,9% contra 6,3% esperada; gap acima do esperado de 91,7 GWh/ano; 547.461 domicílios.
+- 2º Brasília (DF): taxa de 11,1% contra 12,6% esperada; gap acima do esperado de 72,0 GWh/ano; 988.191 domicílios.
+- 3º Salvador (BA): taxa de 1,9% contra 3,6% esperada; gap acima do esperado de 71,0 GWh/ano; 958.575 domicílios.
+- 4º Juiz de Fora (MG): taxa de 4,0% contra 7,8% esperada; gap acima do esperado de 31,6 GWh/ano; 210.953 domicílios.
+- 5º Vitória da Conquista (BA): taxa de 6,8% contra 12,2% esperada; gap acima do esperado de 29,6 GWh/ano; 129.081 domicílios.
+
+**Recomendações**
+1. **Onde priorizar**: Recife (PE), Brasília (DF), Salvador (BA), os maiores gaps acima do esperado pelo perfil. Antes de investir, peça a explicação de cada município para escolher o produto (financiamento, geração compartilhada, rural).
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.03
+Por que Recife adota tão pouca energia solar?,False,regras,Recife (PE),Recife (PE),True,explicar_gap,"resumo_potencial, explicar_gap",True,25,1.0,,380,0,,"**Diagnóstico**
+- Recife (PE): potencial técnico residencial de 2,7 TWh/ano, produção estimada de 78,0 GWh/ano e gap de 2,6 TWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 97,1% do potencial.
+- Recife (PE): taxa de realização de 2,9% (Brasil: 10,4%; abaixo da média nacional).
+- Recife (PE): irradiação média de 6,02 kWh/m²/dia e 547.461 domicílios.
+
+**O que explica**
+- Recife (PE): taxa observada de 2,9%; pelo perfil, o modelo esperaria 6,3% (diferença entre as taxas de -3,4 p.p.; a taxa observada fica abaixo da esperada).
+- Recife (PE): gap acima do esperado de 91,7 GWh/ano (adoção que o perfil comportaria e não aconteceu).
+- Recife (PE), fatores que puxam a taxa para baixo: Densidade demográfica (-13,2 p.p.); Agropecuária (-1,5 p.p.); Tarifa de energia residencial B1 (-0,8 p.p.).
+- Recife (PE), fatores que puxam a taxa para cima: Renda (+4,6 p.p.); Irradiação solar (+3,0 p.p.).
+- Recife (PE), perfil: renda domiciliar per capita média de R$ 2.285/mês, tarifa B1 de R$ 752/MWh, população urbana de 100,0% e agropecuária com 0,1% do VAB.
+- Recife (PE), posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Agropecuária abaixo da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Recomendações**
+1. **Adoção abaixo do perfil**: A adoção está abaixo do que o perfil comporta: há demanda não atendida que os fatores medidos não explicam. Indica falta de oferta, informação ou instaladores locais; vale prospecção ativa.
+2. **Densidade demográfica**: Densidade alta indica mais apartamentos e menos telhado próprio: oferecer geração compartilhada, autoconsumo remoto e projetos para condomínios.
+3. **Agropecuária**: Pouca agropecuária: falta a demanda rural que puxa a adoção em outras regiões; o mercado depende do consumidor urbano e do pequeno comércio.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.02
+Como fica o potencial de Recife nos cenários até 2050?,False,regras,Recife (PE),Recife (PE),True,cenarios_climaticos,"resumo_potencial, cenarios_climaticos",True,37,1.0,,315,0,,"**Diagnóstico**
+- Recife (PE): potencial técnico residencial de 2,7 TWh/ano, produção estimada de 78,0 GWh/ano e gap de 2,6 TWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 97,1% do potencial.
+- Recife (PE): taxa de realização de 2,9% (Brasil: 10,4%; abaixo da média nacional).
+- Recife (PE): irradiação média de 6,02 kWh/m²/dia e 547.461 domicílios.
+
+**Cenários 2030–2050**
+- Recife (PE), SSP2-4.5 (intermediário), 2030-2039: irradiação -0,3% (faixa entre modelos de -1,5% a 0,9%); potencial projetado de 2,7 TWh/ano.
+- Recife (PE), SSP2-4.5 (intermediário), 2040-2050: irradiação -0,5% (faixa entre modelos de -1,7% a 1,2%); potencial projetado de 2,7 TWh/ano.
+- Recife (PE), SSP5-8.5 (emissões altas), 2030-2039: irradiação 0,1% (faixa entre modelos de -1,2% a 0,8%); potencial projetado de 2,7 TWh/ano.
+- Recife (PE), SSP5-8.5 (emissões altas), 2040-2050: irradiação -0,4% (faixa entre modelos de -1,6% a 1,1%); potencial projetado de 2,7 TWh/ano.
+- Conclusão dos cenários: até 2050 a irradiação de Recife (PE) varia no máximo 0,5% (mediana dos modelos). O clima futuro não explica o gap de hoje: o gap atual é socioeconômico, não físico.
+- Cenário com faixa de incerteza, não previsão: muda só a irradiação, com a potência instalada fixa; a taxa de realização não muda.
+
+**Recomendações**
+1. **Clima**: usar a faixa de incerteza dos cenários no dimensionamento dos sistemas; a prioridade de mercado não muda com o clima.
+2. **Próximo passo**: pedir a explicação dos fatores e as oportunidades deste recorte.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.02
+O que dizem as notícias sobre o fio B?,False,regras,Brasil,Brasil,True,noticias,"noticias, politica_icms",True,8,1.0,,126,0,,"**Regulação e contexto**
+- As 27 UFs aderiram à isenção de ICMS na GD (Convênio ICMS 16/15 e adesões). Primeiras, com efeitos em 09/2015: CE, GO, PE, RN, SP, TO. Últimas, em 07/2018: PR, AM, SC.
+- Busca por 'fio B' no corpus de notícias: 1 notícia(s) relevante(s) encontrada(s); estas são as únicas informações disponíveis sobre o tema, e não trazem números de potencial, produção ou gap.
+- Notícia de 25/10/2022 (ANEEL): ANEEL debaterá custeio da geração distribuída por meio da CDE e dos processos tarifários.
+
+**Recomendações**
+1. **ICMS**: considerar a data de início da isenção no cálculo do retorno e acompanhar mudanças no convênio estadual.
+2. **Regulação**: acompanhar as regras de compensação (Lei 14.300 e fio B) ao projetar o retorno de novos sistemas.
+
+**Ressalvas**
+",0.01
+Desde quando a Bahia tem isenção de ICMS na geração distribuída?,False,regras,Bahia,Bahia,True,politica_icms,"noticias, politica_icms",True,8,1.0,,105,0,,"**Regulação e contexto**
+- BA: isenção de ICMS na GD pelo Convênio 130/15, com efeitos desde 11/2015 (129 meses).
+- Busca por 'ICMS' no corpus de notícias: 1 notícia(s) relevante(s) encontrada(s); estas são as únicas informações disponíveis sobre o tema, e não trazem números de potencial, produção ou gap.
+- Notícia de 29/08/2016 (MME): Geração distribuída: 21 UFs já aderiram a convênio que isenta ICMS.
+
+**Recomendações**
+1. **ICMS**: considerar a data de início da isenção no cálculo do retorno e acompanhar mudanças no convênio estadual.
+2. **Regulação**: acompanhar as regras de compensação (Lei 14.300 e fio B) ao projetar o retorno de novos sistemas.
+
+**Ressalvas**
+",0.01
+Como está Mato Grosso?,False,regras,Mato Grosso,Mato Grosso,True,resumo_potencial,"resumo_potencial, explicar_gap, adocao_uf",True,25,1.0,,269,0,,"**Diagnóstico**
+- MT: potencial técnico residencial de 5,5 TWh/ano, produção estimada de 2,6 TWh/ano e gap de 2,9 TWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 52,5% do potencial.
+- MT: taxa de realização de 47,5% (Brasil: 10,4%; acima da média nacional).
+- MT: irradiação média de 5,27 kWh/m²/dia e 1.278.142 domicílios.
+- MT: 141 municípios.
+- MT: 6 município(s) com taxa acima de 100% (produção maior que o potencial residencial estimado).
+- MT: 872,5 W por habitante em GD solar (todas as classes, 2012–2026), 1º lugar; média do Brasil de 249,7 W/hab.
+- MT: 3.192,1 MW instalados em 242.627 empreendimentos.
+
+**O que explica**
+- MT: taxa observada de 47,5%; pelo perfil, o modelo esperaria 44,7% (diferença entre as taxas de 2,8 p.p.; a taxa observada fica acima da esperada).
+- MT, fatores que puxam a taxa para cima: Tarifa de energia residencial B1 (+17,4 p.p.); Renda (+11,9 p.p.); Irradiação solar (+0,6 p.p.).
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Recomendações**
+1. **Próximo passo**: pedir a explicação dos fatores e as oportunidades deste recorte.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.12
+Qual o mercado em Pará de Minas?,False,regras,Pará de Minas (MG),Pará de Minas (MG),True,oportunidades,"resumo_potencial, oportunidades, explicar_gap",True,48,1.0,,622,0,,"**Diagnóstico**
+- Pará de Minas (MG): potencial técnico residencial de 158,4 GWh/ano, produção estimada de 19,2 GWh/ano e gap de 139,2 GWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 87,9% do potencial.
+- Pará de Minas (MG): taxa de realização de 12,1% (Brasil: 10,4%; acima da média nacional).
+- Pará de Minas (MG): irradiação média de 5,43 kWh/m²/dia e 35.488 domicílios.
+
+**O que explica**
+- Pará de Minas (MG): taxa observada de 12,1%; pelo perfil, o modelo esperaria 12,6% (diferença entre as taxas de -0,5 p.p.; a taxa observada fica abaixo da esperada).
+- Pará de Minas (MG): gap acima do esperado de 793 MWh/ano (adoção que o perfil comportaria e não aconteceu).
+- Pará de Minas (MG), fatores que puxam a taxa para baixo: Densidade demográfica (-3,8 p.p.); Agropecuária (-2,0 p.p.); Tempo de isenção de ICMS na geração distribuída (-1,1 p.p.).
+- Pará de Minas (MG), fatores que puxam a taxa para cima: Renda (+5,9 p.p.); Irradiação solar (+1,0 p.p.).
+- Pará de Minas (MG), perfil: renda domiciliar per capita média de R$ 1.717/mês, tarifa B1 de R$ 775/MWh, população urbana de 94,9% e agropecuária com 3,8% do VAB.
+- Pará de Minas (MG), posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Agropecuária abaixo da mediana; Tempo de isenção de ICMS na geração distribuída abaixo da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Onde priorizar**
+- Critério do ranking de oportunidades: gap acima do esperado = (taxa esperada pelo perfil do município − taxa observada) × potencial. Não é o potencial total nem o gap total: é a adoção que o perfil comportaria e não aconteceu (associação, não causalidade).
+- MG: 172 municípios (com pelo menos 5.000 domicílios) estão abaixo da taxa esperada pelo perfil; somam 556,0 GWh/ano de gap acima do esperado.
+- 1º Juiz de Fora (MG): taxa de 4,0% contra 7,8% esperada; gap acima do esperado de 31,6 GWh/ano; 210.953 domicílios.
+- 2º Montes Claros (MG): taxa de 10,4% contra 13,6% esperada; gap acima do esperado de 22,1 GWh/ano; 144.797 domicílios.
+- 3º Patos de Minas (MG): taxa de 15,3% contra 20,7% esperada; gap acima do esperado de 14,9 GWh/ano; 61.097 domicílios.
+- 4º Varginha (MG): taxa de 3,0% contra 9,7% esperada; gap acima do esperado de 14,3 GWh/ano; 49.488 domicílios.
+- 5º Sete Lagoas (MG): taxa de 7,0% contra 10,8% esperada; gap acima do esperado de 14,0 GWh/ano; 81.943 domicílios.
+
+**Recomendações**
+1. **Onde priorizar**: Juiz de Fora (MG), Montes Claros (MG), Patos de Minas (MG), os maiores gaps acima do esperado pelo perfil. Antes de investir, peça a explicação de cada município para escolher o produto (financiamento, geração compartilhada, rural).
+2. **Adoção abaixo do perfil**: A adoção está abaixo do que o perfil comporta: há demanda não atendida que os fatores medidos não explicam. Indica falta de oferta, informação ou instaladores locais; vale prospecção ativa.
+3. **Densidade demográfica**: Densidade alta indica mais apartamentos e menos telhado próprio: oferecer geração compartilhada, autoconsumo remoto e projetos para condomínios.
+4. **Agropecuária**: Pouca agropecuária: falta a demanda rural que puxa a adoção em outras regiões; o mercado depende do consumidor urbano e do pequeno comércio.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.05
+Bom Jesus no RS tem espaço para crescer?,False,regras,Bom Jesus (RS),Bom Jesus (RS),True,resumo_potencial,"resumo_potencial, explicar_gap",True,22,1.0,,351,0,,"**Diagnóstico**
+- Bom Jesus (RS): potencial técnico residencial de 15,4 GWh/ano, produção estimada de 1,4 GWh/ano e gap de 14,0 GWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 90,7% do potencial.
+- Bom Jesus (RS): taxa de realização de 9,3% (Brasil: 10,4%; abaixo da média nacional).
+- Bom Jesus (RS): irradiação média de 4,48 kWh/m²/dia e 4.198 domicílios.
+
+**O que explica**
+- Bom Jesus (RS): taxa observada de 9,3%; pelo perfil, o modelo esperaria 12,9% (diferença entre as taxas de -3,6 p.p.; a taxa observada fica abaixo da esperada).
+- Bom Jesus (RS): gap acima do esperado de 555 MWh/ano (adoção que o perfil comportaria e não aconteceu).
+- Bom Jesus (RS), fatores que puxam a taxa para baixo: Irradiação solar (-2,6 p.p.).
+- Bom Jesus (RS), fatores que puxam a taxa para cima: Densidade demográfica (+1,0 p.p.).
+- Bom Jesus (RS), perfil: renda domiciliar per capita média de R$ 1.183/mês, tarifa B1 de R$ 735/MWh, população urbana de 78,9% e agropecuária com 55,9% do VAB.
+- Bom Jesus (RS), posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Irradiação solar abaixo da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Recomendações**
+1. **Adoção abaixo do perfil**: A adoção está abaixo do que o perfil comporta: há demanda não atendida que os fatores medidos não explicam. Indica falta de oferta, informação ou instaladores locais; vale prospecção ativa.
+2. **Irradiação solar**: Irradiação abaixo da mediana reduz a geração por kWp: não é alavanca de gestão, mas exige dimensionar o sistema com mais módulos.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.03
+Qual a situação de Salvador?,False,regras,Salvador (BA),Salvador (BA),True,explicar_gap,"resumo_potencial, explicar_gap",True,25,1.0,,380,0,,"**Diagnóstico**
+- Salvador (BA): potencial técnico residencial de 4,2 TWh/ano, produção estimada de 79,8 GWh/ano e gap de 4,1 TWh/ano (parte do potencial ainda não aproveitada; gap = potencial − produção). O gap equivale a 98,1% do potencial.
+- Salvador (BA): taxa de realização de 1,9% (Brasil: 10,4%; abaixo da média nacional).
+- Salvador (BA): irradiação média de 5,32 kWh/m²/dia e 958.575 domicílios.
+
+**O que explica**
+- Salvador (BA): taxa observada de 1,9%; pelo perfil, o modelo esperaria 3,6% (diferença entre as taxas de -1,7 p.p.; a taxa observada fica abaixo da esperada).
+- Salvador (BA): gap acima do esperado de 71,0 GWh/ano (adoção que o perfil comportaria e não aconteceu).
+- Salvador (BA), fatores que puxam a taxa para baixo: Densidade demográfica (-11,3 p.p.); Agropecuária (-2,8 p.p.); População urbana (-0,6 p.p.).
+- Salvador (BA), fatores que puxam a taxa para cima: Renda (+3,0 p.p.); Tarifa de energia residencial B1 (+0,8 p.p.).
+- Salvador (BA), perfil: renda domiciliar per capita média de R$ 1.770/mês, tarifa B1 de R$ 813/MWh, população urbana de 100,0% e agropecuária com 0,1% do VAB.
+- Salvador (BA), posição dos fatores que reduzem a taxa em relação à mediana dos municípios: Densidade demográfica acima da mediana; Agropecuária abaixo da mediana.
+- Leitura do SHAP: associação, não causalidade; descreve como o modelo usa cada fator, não o efeito de mudá-lo.
+
+**Recomendações**
+1. **Adoção abaixo do perfil**: A adoção está abaixo do que o perfil comporta: há demanda não atendida que os fatores medidos não explicam. Indica falta de oferta, informação ou instaladores locais; vale prospecção ativa.
+2. **Densidade demográfica**: Densidade alta indica mais apartamentos e menos telhado próprio: oferecer geração compartilhada, autoconsumo remoto e projetos para condomínios.
+3. **Agropecuária**: Pouca agropecuária: falta a demanda rural que puxa a adoção em outras regiões; o mercado depende do consumidor urbano e do pequeno comércio.
+
+**Ressalvas**
+- O potencial técnico residencial é um cálculo do próprio projeto SolarGap Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel de 20% e performance ratio de 0,75.
+- A produção vem da potência instalada de micro e minigeração distribuída registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro).
+- Fatores do SHAP indicam associação, não causa.",0.05

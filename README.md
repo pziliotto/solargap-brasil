@@ -1,5 +1,4 @@
 # ☀️ SolarGap Brasil
-
 ### Onde está o próximo mercado solar?
 
 Mapeamento da desigualdade regional na adoção de energia solar distribuída no Brasil, a partir de dados abertos da ANEEL e do IBGE.
@@ -48,6 +47,26 @@ Valores na visão corrigida, padrão do painel; entre parênteses, o critério A
 - **Potencial solar residencial (TP4.5):** os telhados residenciais poderiam gerar 302,6 TWh/ano; a micro e minigeração residencial e rural produz cerca de 31,5 TWh/ano, ou **10,4% do potencial** (11,4% no critério ANEEL; 10,6% no limite conservador). A taxa está associada sobretudo à densidade demográfica (municípios densos aproveitam menos) e à renda (associação, não causalidade). Até 2050, a irradiação muda poucos por cento nos cenários climáticos, com faixa de incerteza que cruza o zero na maioria das UFs. Detalhes em [`docs/potencial/README.md`](docs/potencial/README.md).
 
 - **Onde priorizar (TP5):** 1.378 municípios com pelo menos 5.000 domicílios estão abaixo da taxa que o próprio perfil sugere, somando **3,6 TWh/ano de gap acima do esperado**. Os maiores estão em capitais do Nordeste e no DF (Recife, Brasília, Salvador); no RS, em Bagé, Viamão e Caxias do Sul. O agente de decisão responde a esse tipo de pergunta em português, com recomendações por barreira ([`docs/agente/README.md`](docs/agente/README.md)).
+
+### 🖼️ O painel em imagens
+
+**Agente de decisão** — pergunta em português, resposta com diagnóstico, fatores, recomendações e ressalvas; o selo verde indica que todos os números da resposta vieram dos dados.
+
+![Agente de decisão: resposta sobre Caxias do Sul](docs/img/agente_resposta.png)
+
+Memória da conversa: a pergunta de seguimento ("E Bento Gonçalves?") herda o contexto, e a verificação mostra os números conferidos.
+
+![Agente de decisão: seguimento com memória e verificação](docs/img/agente_seguimento.png)
+
+**Potencial Solar** — explicação SHAP do município selecionado (waterfall) e mapa da taxa de realização dos municípios da UF.
+
+![Mapa da taxa de realização por município](docs/img/potencial_mapa.png)
+![Waterfall SHAP de Caxias do Sul](docs/img/potencial_shap.png)
+
+**Oportunidades e Panorama** — matriz de oportunidade (adoção × crescimento por UF) e visão geral do parque solar distribuído.
+
+![Matriz de oportunidade por UF](docs/img/oportunidades.png)
+![Panorama por UF](docs/img/panorama.png)
 
 ---
 
@@ -120,7 +139,7 @@ solargap-brasil/
 │   └── app/                      # dashboard Streamlit multipáginas (TP3)
 │       ├── app.py                #   entrada: menu, seletor de visão (todas as páginas) e filtros
 │       └── paginas/              #   Início, Agente de decisão, Panorama, Evolução, Oportunidades, Potencial Solar, Notícias, Laboratório de IA, Dados, API
-├── tests/                        # 472 testes automatizados (pytest)
+├── tests/                        # 481 testes automatizados (pytest)
 ├── requirements.txt
 ├── setup_project.py
 └── README.md
@@ -145,11 +164,24 @@ solargap-brasil/
 ¹ Os arquivos do IBGE e a amostra estratificada da ANEEL são versionados. A base completa da ANEEL e o cache HTML dos scrapers **não são**.
 ² Exceto `noticias_enviadas.csv`, gravado pela API em tempo de execução.
 
+### Metodologia: CRISP-DM e TDSP
+
+O TDSP é o processo de gestão do projeto (o Project Charter e o Data Summary Report são os artefatos dele, e o cronograma do Charter segue as suas etapas); o CRISP-DM é o ciclo técnico, e cada fase tem um lugar no repositório:
+
+| Fase do CRISP-DM | Onde está no repositório |
+|---|---|
+| Entendimento do negócio | [Project Charter](docs/project_charter_solargap.docx): problema, ODS, KPIs, público e cronograma |
+| Entendimento dos dados | [Data Summary Report](docs/data_summary_report.md): fontes, qualidade, validação contra o painel da ANEEL e licenças; diagnósticos em [`src/preparacao/`](src/preparacao/) |
+| Preparação dos dados | Coleta em [`src/data_acquisition/`](src/data_acquisition/); camadas Silver e Gold em [`construir_silver.py`](src/preparacao/construir_silver.py) e [`construir_gold.py`](src/preparacao/construir_gold.py), com a Gold versionada em [`data/processed/`](data/processed/) |
+| Modelagem | Potencial e modelo explicativo com SHAP em [`src/potencial/`](src/potencial/) ([método](docs/potencial/README.md)); modelos de linguagem do TP4 em [`src/ia/`](src/ia/) ([escolha](docs/escolha_modelo.md)); agente de decisão em [`src/agente/`](src/agente/) ([arquitetura](docs/agente/README.md)) |
+| Avaliação | Validação cruzada agrupada por UF ([`metricas_validacao_cruzada.csv`](docs/potencial/metricas_validacao_cruzada.csv)); benchmark dos modelos de linguagem em [`docs/benchmark/`](docs/benchmark/); avaliação do agente em [`docs/agente/avaliacao_regras.csv`](docs/agente/avaliacao_regras.csv) e [`avaliacao_llm.csv`](docs/agente/avaliacao_llm.csv); testes em [`tests/`](tests/) |
+| Implantação | Dashboard Streamlit em [`src/app/`](src/app/) e API FastAPI em [`src/api/`](src/api/) ([documentação](docs/api.md)), com execução local (ver [Como rodar](#-como-rodar)) |
+
 ---
 
 ## 🚀 Como rodar
 
-**Pré-requisitos:** Python 3.11 ou superior.
+**Pré-requisitos:** Python 3.12 ou superior (numpy, scipy, shap e networkx, nas versões do `requirements.txt`, não instalam no 3.11; testado com o 3.12.10).
 
 ```bash
 # 1. Clonar o repositório
@@ -164,8 +196,8 @@ python -m venv .venv
 source .venv/bin/activate
 
 # 3. Instalar as dependências
-#    Com GPU NVIDIA: instale o PyTorch com CUDA ANTES, senão o pip baixa a versão só-CPU
-pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu132
+#    Só com GPU NVIDIA: instale o PyTorch com CUDA ANTES, senão o pip baixa a versão só-CPU
+#    pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cu132
 pip install -r requirements.txt
 ```
 
@@ -184,7 +216,7 @@ uvicorn src.api.main:app --reload
 # Documentação interativa: http://127.0.0.1:8000/docs
 ```
 
-**Agente de decisão (TP5).** A página *Agente de decisão* funciona logo após o clone, no modo por regras. Para ativar o modelo de linguagem local, instale o [Ollama](https://ollama.com) e baixe o modelo (uma vez, ~4,7 GB):
+**Agente de decisão (TP5).** A página *Agente de decisão* funciona logo após o clone, sem a API e sem o Ollama: nesse caso, responde no modo por regras, com os mesmos dados (para forçar esse modo, `SOLARGAP_LLM_PROVEDOR=nenhum`). Para ativar o modelo de linguagem local, instale o [Ollama](https://ollama.com) e baixe o modelo (uma vez, ~4,7 GB):
 
 ```bash
 ollama pull qwen2.5:7b      # alternativa leve: qwen2.5:3b (defina SOLARGAP_LLM_MODELO)
@@ -229,6 +261,12 @@ python -m src.preparacao.construir_gold         # camada Gold
 
 ---
 
+## 🌐 Por que não há versão online
+
+Os modelos de linguagem precisam de recursos que um plano gratuito de hospedagem não oferece. O agente usa um LLM local via Ollama (Qwen2.5-7B, ~4,7 GB, de preferência com GPU). O resumo e a relevância das notícias do TP4 rodam na API, com torch/transformers e ~2 GB de modelos, num processo separado do painel. Por isso o projeto foi pensado para rodar localmente: a Gold e o corpus processado estão versionados, e o agente funciona sem LLM, no modo por regras. Com uma API de LLM online compatível com OpenAI (variáveis `SOLARGAP_LLM_*`), o agente pode rodar sem GPU, mas isso exige chave paga e não foi configurado na entrega.
+
+---
+
 ## ⚠️ Limitações conhecidas
 
 **Restrição geográfica da ANEEL.** O Portal de Dados Abertos da ANEEL aplica filtragem por IP de origem; fora do Brasil é necessária VPN com saída no Brasil. Não afeta a avaliação: a camada Gold está versionada.
@@ -266,7 +304,8 @@ python -m src.preparacao.construir_gold         # camada Gold
   - Verificação automática: todo número da resposta tem de estar nos dados consultados
   - Memória conversacional (perguntas de seguimento herdam o recorte)
   - Indicador "gap acima do esperado" para priorizar municípios
-  - Página *Agente de decisão* e rotas `/agente`; 61 testes novos (472 no total)
+  - Página *Agente de decisão* e rotas `/agente`; 70 testes do agente (481 no total)
+  - Retorno do professor (06/12/2026): capturas do painel no README, fato da ANEEL separado do cálculo do potencial, gap acima do esperado do município calculado pelo código e avaliação refeita (rodadas 4 a 4.3)
 
 ---
 

@@ -61,11 +61,11 @@ Responda SOMENTE com um objeto JSON no formato:
 SISTEMA_REDATOR = """Você é um analista sênior de dados do projeto SolarGap Brasil. Escreve para gestores públicos e investidores em energia solar distribuída, em português do Brasil correto, com linguagem clara e direta.
 
 GLOSSÁRIO (use os termos exatamente com este sentido):
-- Potencial: energia que os telhados residenciais poderiam gerar (MWh/ano).
-- Produção: energia gerada hoje pela micro e minigeração residencial e rural.
+- Potencial: energia que os telhados residenciais poderiam gerar (MWh/ano). Cálculo do próprio projeto, com dados do IBGE e da NASA; nunca diga que a ANEEL calculou o potencial.
+- Produção: energia gerada hoje pela micro e minigeração residencial e rural (dados da ANEEL).
 - Gap: potencial − produção, a parte do potencial ainda não aproveitada. O gap NÃO é o potencial.
 - Taxa de realização: produção ÷ potencial. Taxa maior = aproveita melhor. Para comparar lugares, use a taxa, nunca o gap absoluto (que depende do tamanho do lugar).
-- Gap acima do esperado: (taxa esperada pelo perfil − taxa observada) × potencial. É o critério do ranking de oportunidades. Não é o potencial nem o SHAP.
+- Gap acima do esperado: (taxa esperada pelo perfil − taxa observada) × potencial. É o critério do ranking de oportunidades. Não é o potencial nem o SHAP. É sempre energia (GWh/ano, MWh/ano ou TWh/ano) e nunca negativo.
 - Fatores (SHAP): mostram a que a taxa está associada, não o que a causa.
 - Cenários climáticos: futuro (2030–2050). Não explicam o gap de hoje.
 
@@ -125,6 +125,23 @@ def mensagens_planejamento(
     ]
 
 
+_LINHA_GAP_ESPERADO = next(
+    linha + "\n"
+    for linha in SISTEMA_REDATOR.splitlines()
+    if linha.startswith("- Gap acima do esperado:")
+)
+
+
+def sistema_redator(fatos: list[str]) -> str:
+    """Prompt de redação; a definição do gap acima do esperado só entra quando
+    algum fato traz esse indicador. Rodada 4.2: numa pergunta só de ICMS, sem
+    nenhum dado de potencial, o glossário era a única menção ao rótulo e o
+    modelo inventou "gap acima do esperado de 403,4 GWh/ano"."""
+    if any("acima do esperado" in f.lower() for f in fatos):
+        return SISTEMA_REDATOR
+    return SISTEMA_REDATOR.replace(_LINHA_GAP_ESPERADO, "")
+
+
 def mensagens_redacao(
     pergunta: str, recorte: dict, fatos: list[str], acoes: list[dict],
     historico: list[dict], avisos: list[str], anteriores: list[str] | None = None,
@@ -140,6 +157,6 @@ def mensagens_redacao(
         + f"PERGUNTA: {pergunta}"
     )
     return [
-        {"role": "system", "content": SISTEMA_REDATOR},
+        {"role": "system", "content": sistema_redator([*fatos, *(anteriores or [])])},
         {"role": "user", "content": usuario},
     ]
