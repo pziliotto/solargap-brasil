@@ -72,6 +72,9 @@ TERMOS_NOTICIA = {
 PALAVRAS_BRASIL = ("brasil", "pais", "nacional")
 
 
+SEM_POTENCIAL = {"noticias", "politica_icms"}
+
+
 @dataclass
 class RespostaAgente:
     pergunta: str
@@ -276,10 +279,12 @@ class Agente:
         bloco = Agente.recomendacoes(resultados, acoes)
         if bloco:
             partes.append(bloco)
-        ressalvas = [
-            *fr.FATOS_FIXOS,
-            "Fatores do SHAP indicam associação, não causa.",
-        ] + avisos
+        usa_potencial = any(r.nome not in SEM_POTENCIAL for r in resultados)
+        ressalvas = (
+            [*fr.FATOS_FIXOS, "Fatores do SHAP indicam associação, não causa."]
+            if usa_potencial
+            else []
+        ) + avisos
         partes.append("**Ressalvas**\n" + "\n".join(f"- {r}" for r in ressalvas))
         return "\n\n".join(partes)
 
@@ -448,7 +453,10 @@ class Agente:
 
         resultados = [fr.executar(self.ctx, p["nome"], p["argumentos"]) for p in plano]
         fatos = list(dict.fromkeys(f for r in resultados for f in r.fatos))
-        if fatos:
+        # Premissas do potencial só quando a resposta usa dados de potencial: numa
+        # pergunta sobre notícias, elas eram os únicos números e o modelo os
+        # usou para inventar um "potencial do fio B" (rodada 4).
+        if fatos and any(r.nome not in SEM_POTENCIAL for r in resultados):
             fatos += fr.FATOS_FIXOS
         anteriores = self._fatos_anteriores(contexto, recorte, herdado, fatos)
         acoes = [

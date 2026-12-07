@@ -76,11 +76,20 @@ def energia(mwh: float) -> str:
 
 # Premissas fixas do potencial (Tarefa 2): entram em toda resposta como fato,
 # para que o LLM possa citá-las e a verificação as reconheça.
+# Fonte de cada lado separada em frases próprias: na versão anterior, "potencial
+# técnico residencial" e "base ANEEL" vinham na mesma frase, e o modelo escreveu
+# duas vezes "potencial calculado pela ANEEL" (retorno do professor, TP5). O
+# potencial é cálculo do projeto (IBGE + NASA POWER); a ANEEL entra só na produção.
 FATOS_FIXOS = [
     (
-        "Premissas do potencial técnico residencial: 15 m² úteis de telhado por "
-        "domicílio, eficiência do painel de 20% e performance ratio de 0,75; base "
-        "ANEEL de 10/2026 (2026 parcial, até outubro)."
+        "O potencial técnico residencial é um cálculo do próprio projeto SolarGap "
+        "Brasil, não da ANEEL: domicílios do Censo 2022 (IBGE) × irradiação da "
+        "NASA POWER, com 15 m² úteis de telhado por domicílio, eficiência do painel "
+        "de 20% e performance ratio de 0,75."
+    ),
+    (
+        "A produção vem da potência instalada de micro e minigeração distribuída "
+        "registrada na ANEEL, base de 10/2026 (2026 parcial, até outubro)."
     ),
 ]
 
@@ -283,18 +292,36 @@ def explicar_gap(
     # Sentido escrito: em Mato Grosso o modelo chamou 47,5% de "abaixo do
     # esperado (44,7%)".
     diferenca = e["diferenca_pp"]
+    # Rodada 4: com "(diferença de -4,3 p.p.; abaixo do esperado)", o modelo
+    # escreveu três vezes "gap acima do esperado de -4,3 p.p.". A diferença
+    # agora é nomeada como diferença entre taxas, sem "do esperado" colado.
+    # Rodada 4.1: a negação "essa diferença não é o gap acima do esperado" foi
+    # retirada; o 7B a copiava invertida ("gap acima do esperado de 1,7 p.p.,
+    # não medido em energia"). Este fato não menciona mais o rótulo.
     sentido = (
-        "; acima do esperado" if diferenca > 0
-        else "; abaixo do esperado" if diferenca < 0
+        "; a taxa observada fica acima da esperada" if diferenca > 0
+        else "; a taxa observada fica abaixo da esperada" if diferenca < 0
         else ""
     )  # fmt: skip
     fatos = [
         (
             f"{nome}: taxa observada de {pct(e['taxa_observada'])}; pelo perfil, o modelo "
-            f"esperaria {pct(e['taxa_prevista'])} (diferença de "
+            f"esperaria {pct(e['taxa_prevista'])} (diferença entre as taxas de "
             f"{numero(diferenca, 1)} p.p.{sentido})."
         ),
     ]
+    # Rodada 4.1: sem o valor nos fatos, o modelo inventava um "gap acima do
+    # esperado" para o município (13,9 GWh/ano em Pará de Minas; o SHAP de 2,6 p.p.
+    # virou 2,6 GWh/ano em Bom Jesus). O código calcula pela regra do ranking
+    # (docstring do módulo) e entrega o valor em energia, em fato próprio. Só no
+    # município: na UF, o agregado não coincide com a soma do ranking.
+    if e["nivel"] == "municipio" and diferenca < 0:
+        potencial = svc.resumo_recorte(ctx.base, ctx.visao, cod_ibge=cod_ibge)["x_mwh_ano"]
+        deficit = e["taxa_prevista"] - e["taxa_observada"]
+        fatos.append(
+            f"{nome}: gap acima do esperado de {energia(deficit * potencial)} "
+            "(adoção que o perfil comportaria e não aconteceu)."
+        )
     # Contribuições abaixo de 0,5 p.p. são ruído para a leitura de gestão.
     relevantes = [g for g in e["grupos"] if abs(g["contribuicao_pp"]) >= 0.5]
     reduzem = [g for g in relevantes if g["efeito"] == "reduz"][:3]
@@ -639,10 +666,25 @@ def noticias(
     selecao = filtrar_noticias(relevantes, termo=termo or None, uf=uf)
     if selecao.empty and uf:
         selecao = filtrar_noticias(relevantes, termo=termo or None)
+    encontradas = len(selecao)
     if selecao.empty:
         selecao = relevantes
     selecao = selecao.sort_values("data_publicacao", ascending=False).head(n)
     fatos, dados = [], []
+    # Rodada 4: com uma notícia só e nenhum número, o modelo inventou um
+    # "potencial do fio B". O fato deixa explícito o que a busca achou.
+    if termo:
+        fatos.append(
+            f"Busca por '{termo}' no corpus de notícias: "
+            + (
+                f"{encontradas} notícia(s) relevante(s) encontrada(s); estas são as "
+                "únicas informações disponíveis sobre o tema, e não trazem números "
+                "de potencial, produção ou gap."
+                if encontradas
+                else "nenhuma notícia relevante menciona o termo; seguem as mais "
+                "recentes do corpus."
+            )
+        )
     for linha in selecao.itertuples():
         data = pd.Timestamp(linha.data_publicacao).strftime("%d/%m/%Y")
         resumo = linha.resumo if isinstance(linha.resumo, str) and linha.resumo else ""
